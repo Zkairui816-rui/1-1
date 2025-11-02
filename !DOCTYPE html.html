@@ -1,0 +1,556 @@
+<!DOCTYPE html>  
+<html lang="zh-CN">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>**温柔提醒卡片**</title>  
+    <style>  
+        * {  
+            margin: 0;  
+            padding: 0;  
+            box-sizing: border-box;  
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;  
+        }  
+        body {  
+            background-color: #f8f9fa;  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            min-height: 100vh;  
+            padding: 20px;  
+        }  
+        .container {  
+            width: 100%;  
+            max-width: 500px;  
+        }  
+        .start-screen {  
+            text-align: center;  
+        }  
+        .start-title {  
+            margin-bottom: 30px;  
+            color: #6c757d;  
+        }  
+        .card {  
+            padding: 20px;  
+            border-radius: 12px;  
+            margin-bottom: 20px;  
+            color: #333;  
+            cursor: pointer;  
+            transition: all 0.3s ease;  
+        }  
+        .card:hover {  
+            transform: translateY(-5px);  
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);  
+        }  
+        .for-self {  
+            background: linear-gradient(135deg, #ffd1dc, #ffb6c1);  
+        }  
+        .for-friend {  
+            background: linear-gradient(135deg, #c1f7f7, #e6e6fa);  
+        }  
+        .close-tip {  
+            margin-top: 20px;  
+            color: #999;  
+            font-size: 14px;  
+        }  
+        .modal {  
+            position: fixed;  
+            top: 0;  
+            left: 0;  
+            width: 100%;  
+            height: 100%;  
+            background-color: rgba(0, 0, 0, 0.5);  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            z-index: 999;  
+            opacity: 0;  
+            visibility: hidden;  
+            transition: all 0.3s ease;  
+        }  
+        .modal.active {  
+            opacity: 1;  
+            visibility: visible;  
+        }  
+        .modal-content {  
+            background-color: #fff;  
+            padding: 30px;  
+            border-radius: 12px;  
+            width: 90%;  
+            max-width: 400px;  
+            text-align: center;  
+        }  
+        .modal-title {  
+            margin-bottom: 20px;  
+            color: #333;  
+        }  
+        .input-name {  
+            width: 100%;  
+            padding: 12px;  
+            border: 1px solid #ced4da;  
+            border-radius: 8px;  
+            margin-bottom: 20px;  
+            font-size: 16px;  
+        }  
+        .btn {  
+            padding: 10px 20px;  
+            border: none;  
+            border-radius: 8px;  
+            background-color: #6c63ff;  
+            color: #fff;  
+            cursor: pointer;  
+            font-size: 16px;  
+            transition: all 0.3s ease;  
+        }  
+        .btn:hover {  
+            background-color: #5a52e5;  
+        }  
+        .color-screen {  
+            display: none;  
+        }  
+        .color-title {  
+            margin-bottom: 20px;  
+            color: #333;  
+        }  
+        .color-options {  
+            display: grid;  
+            grid-template-columns: repeat(2, 1fr);  
+            gap: 15px;  
+            margin-bottom: 20px;  
+        }  
+        .color-option {  
+            padding: 10px;  
+            border-radius: 8px;  
+            text-align: center;  
+            cursor: pointer;  
+            border: 2px solid transparent;  
+            transition: all 0.3s ease;  
+        }  
+        .color-option.selected {  
+            border: 2px solid #6c63ff;  
+        }  
+        .random {  
+            background: linear-gradient(135deg, #ff758c, #ff7eb3, #c1f7f7, #a180ff);  
+            color: #fff;  
+        }  
+        .pink {  
+            background-color: #ffd1dc;  
+        }  
+        .blue {  
+            background-color: #c1f7f7;  
+        }  
+        .yellow {  
+            background-color: #fffacd;  
+        }  
+        .green {  
+            background-color: #e0ffe0;  
+        }  
+        .purple {  
+            background-color: #e6e6fa;  
+        }  
+        .size-screen {  
+            display: none;  
+        }  
+        .size-title {  
+            margin-bottom: 20px;  
+            color: #333;  
+        }  
+        .size-options {  
+            display: flex;  
+            flex-direction: column;  
+            gap: 15px;  
+            margin-bottom: 20px;  
+        }  
+        .size-option {  
+            padding: 15px;  
+            border-radius: 8px;  
+            text-align: center;  
+            cursor: pointer;  
+            border: 2px solid transparent;  
+            transition: all 0.3s ease;  
+        }  
+        .size-option.selected {  
+            border: 2px solid #6c63ff;  
+            background-color: #f8f9fa;  
+        }  
+        .small {  
+            font-size: 14px;  
+        }  
+        .medium {  
+            font-size: 16px;  
+        }  
+        .large {  
+            font-size: 18px;  
+        }  
+        .content-screen {  
+            display: none;  
+        }  
+        .content-title {  
+            margin-bottom: 20px;  
+            color: #333;  
+        }  
+        .content-options {  
+            display: flex;  
+            flex-direction: column;  
+            gap: 15px;  
+            margin-bottom: 20px;  
+        }  
+        .content-option {  
+            padding: 20px;  
+            border-radius: 8px;  
+            text-align: center;  
+            cursor: pointer;  
+            border: 2px solid transparent;  
+            transition: all 0.3s ease;  
+        }  
+        .content-option.selected {  
+            border: 2px solid #6c63ff;  
+            background-color: #f8f9fa;  
+        }  
+        .result-screen {  
+            display: none;  
+            text-align: center;  
+        }  
+        .card-container {  
+            display: flex;  
+            flex-wrap: wrap;  
+            justify-content: center;  
+            gap: 10px;  
+            margin-bottom: 30px;  
+            min-height: 300px;  
+            align-items: flex-start;  
+        }  
+        .result-card {  
+            padding: 15px;  
+            border-radius: 8px;  
+            max-width: 200px;  
+            word-break: break-all;  
+            animation: fadeIn 0.5s ease;  
+        }  
+        @keyframes fadeIn {  
+            from {  
+                opacity: 0;  
+                transform: translateY(20px);  
+            }  
+            to {  
+                opacity: 1;  
+                transform: translateY(0);  
+            }  
+        }  
+        .finish-btn {  
+            margin-top: 20px;  
+        }  
+        .share-modal {  
+            position: fixed;  
+            top: 0;  
+            left: 0;  
+            width: 100%;  
+            height: 100%;  
+            background-color: rgba(0, 0, 0, 0.5);  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            z-index: 999;  
+            opacity: 0;  
+            visibility: hidden;  
+            transition: all 0.3s ease;  
+        }  
+        .share-modal.active {  
+            opacity: 1;  
+            visibility: visible;  
+        }  
+        .share-content {  
+            background-color: #fff;  
+            padding: 30px;  
+            border-radius: 12px;  
+            width: 90%;  
+            max-width: 400px;  
+            text-align: center;  
+        }  
+        .share-title {  
+            margin-bottom: 20px;  
+            color: #333;  
+        }  
+        .share-link {  
+            width: 100%;  
+            padding: 12px;  
+            border: 1px solid #ced4da;  
+            border-radius: 8px;  
+            margin-bottom: 20px;  
+            font-size: 14px;  
+            word-break: break-all;  
+        }  
+        .copy-btn {  
+            margin-bottom: 10px;  
+        }  
+    </style>  
+</head>  
+<body>  
+    <div class="container">  
+        <div class="start-screen" id="startScreen">  
+            <h2 class="start-title">**选择一个开始**</h2>  
+            <div class="card for-self" id="forSelf">  
+                <span>**给自己**</span>  
+            </div>  
+            <div class="card for-friend" id="forFriend">  
+                <span>**给朋友**</span>  
+            </div>  
+            <div class="close-tip">**点击卡片任意处可关闭**<br>**按** Esc **键一键关闭所有卡片**</div>  
+        </div>  
+  
+        <div class="modal" id="nameModal">  
+            <div class="modal-content">  
+                <h3 class="modal-title">**温柔提醒**</h3>  
+                <p>**你想给哪个朋友？**</p>  
+                <input type="text" class="input-name" id="friendName" placeholder="**请输入朋友的名字**">  
+                <button class="btn" id="nextBtn">**下一步**</button>  
+            </div>  
+        </div>  
+  
+        <div class="color-screen" id="colorScreen">  
+            <h2 class="color-title">**选择方框颜色**</h2>  
+            <p>**选择你喜欢的颜色主题**</p>  
+            <div class="color-options">  
+                <div class="color-option random" data-color="random">**随机彩色**</div>  
+                <div class="color-option pink" data-color="pink">**温柔粉**</div>  
+                <div class="color-option blue" data-color="blue">**天空蓝**</div>  
+                <div class="color-option yellow" data-color="yellow">**阳光黄**</div>  
+                <div class="color-option green" data-color="green">**清新绿**</div>  
+                <div class="color-option purple" data-color="purple">**梦幻紫**</div>  
+            </div>  
+            <button class="btn" id="colorNextBtn">**下一步**</button>  
+            <button class="btn" style="background-color: #ccc; margin-left: 10px;" id="colorPrevBtn">**上一步**</button>  
+        </div>  
+  
+        <div class="size-screen" id="sizeScreen">  
+            <h2 class="size-title">**选择方框大小**</h2>  
+            <p>**选择卡片的尺寸**</p>  
+            <div class="size-options">  
+                <div class="size-option small" data-size="small">**小巧**</div>  
+                <div class="size-option medium" data-size="medium">**适中**</div>  
+                <div class="size-option large" data-size="large">**大气**</div>  
+            </div>  
+            <button class="btn" id="sizeNextBtn">**下一步**</button>  
+            <button class="btn" style="background-color: #ccc; margin-left: 10px;" id="sizePrevBtn">**上一步**</button>  
+        </div>  
+  
+        <div class="content-screen" id="contentScreen">  
+            <h2 class="content-title">**选择内容**</h2>  
+            <p>**使用自带内容还是自己写？**</p>  
+            <div class="content-options">  
+                <div class="content-option" data-content="default">**使用自带内容**<br><small>**温柔的提醒语句**</small></div>  
+                <div class="content-option" data-content="custom">**自己写内容**<br><small>**写下你想说的话**</small></div>  
+            </div>  
+            <button class="btn" id="contentNextBtn">**下一步**</button>  
+            <button class="btn" style="background-color: #ccc; margin-left: 10px;" id="contentPrevBtn">**上一步**</button>  
+        </div>  
+  
+        <div class="result-screen" id="resultScreen">  
+            <h2>**生成的温柔提醒**</h2>  
+            <div class="card-container" id="cardContainer"></div>  
+            <button class="btn finish-btn" id="shareBtn">**生成分享链接**</button>  
+        </div>  
+  
+        <div class="share-modal" id="shareModal">  
+            <div class="share-content">  
+                <h3 class="share-title">**分享链接生成成功！**</h3>  
+                <p>**复制下面的链接发送给朋友吧**~</p>  
+                <input type="text" class="share-link" id="shareLink" value="">  
+                <button class="btn copy-btn" id="copyBtn">**复制**</button>  
+                <button class="btn" id="shareFinishBtn">**完成**</button>  
+            </div>  
+        </div>  
+    </div>  
+  
+    <script>  
+        let userChoice = {  
+            type: '',  
+            friendName: '',  
+            color: 'random',  
+            size: 'medium',  
+            content: 'default',  
+            customContent: **[]**  
+        };  
+  
+        const startScreen = document.getElementById('startScreen');  
+        const forSelf = document.getElementById('forSelf');  
+        const forFriend = document.getElementById('forFriend');  
+        const nameModal = document.getElementById('nameModal');  
+        const friendName = document.getElementById('friendName');  
+        const nextBtn = document.getElementById('nextBtn');  
+  
+        const colorScreen = document.getElementById('colorScreen');  
+        const colorOptions = document.querySelectorAll('.color-option');  
+        const colorNextBtn = document.getElementById('colorNextBtn');  
+        const colorPrevBtn = document.getElementById('colorPrevBtn');  
+  
+        const sizeScreen = document.getElementById('sizeScreen');  
+        const sizeOptions = document.querySelectorAll('.size-option');  
+        const sizeNextBtn = document.getElementById('sizeNextBtn');  
+        const sizePrevBtn = document.getElementById('sizePrevBtn');  
+  
+        const contentScreen = document.getElementById('contentScreen');  
+        const contentOptions = document.querySelectorAll('.content-option');  
+        const contentNextBtn = document.getElementById('contentNextBtn');  
+        const contentPrevBtn = document.getElementById('contentPrevBtn');  
+  
+        const resultScreen = document.getElementById('resultScreen');  
+        const cardContainer = document.getElementById('cardContainer');  
+        const shareBtn = document.getElementById('shareBtn');  
+  
+        const shareModal = document.getElementById('shareModal');  
+        const shareLink = document.getElementById('shareLink');  
+        const copyBtn = document.getElementById('copyBtn');  
+        const shareFinishBtn = document.getElementById('shareFinishBtn');  
+  
+        forSelf.addEventListener('click', () => {  
+            userChoice.type = 'self';  
+            startScreen.style.display = 'none';  
+            colorScreen.style.display = 'block';  
+        });  
+  
+        forFriend.addEventListener('click', () => {  
+            userChoice.type = 'friend';  
+            nameModal.classList.add('active');  
+        });  
+  
+        nextBtn.addEventListener('click', () => {  
+            if (friendName.value.trim() !== '') {  
+                userChoice.friendName = friendName.value.trim();  
+                nameModal.classList.remove('active');  
+                startScreen.style.display = 'none';  
+                colorScreen.style.display = 'block';  
+            }  
+        });  
+  
+        colorOptions.forEach(option => {  
+            option.addEventListener('click', () => {  
+                colorOptions.forEach(item => item.classList.remove('selected'));  
+                option.classList.add('selected');  
+                userChoice.color = option.dataset.color;  
+            });  
+        });  
+  
+        colorNextBtn.addEventListener('click', () => {  
+            colorScreen.style.display = 'none';  
+            sizeScreen.style.display = 'block';  
+        });  
+  
+        colorPrevBtn.addEventListener('click', () => {  
+            colorScreen.style.display = 'none';  
+            if (userChoice.type === 'friend') {  
+                nameModal.classList.add('active');  
+            } else {  
+                startScreen.style.display = 'block';  
+            }  
+        });  
+  
+        sizeOptions.forEach(option => {  
+            option.addEventListener('click', () => {  
+                sizeOptions.forEach(item => item.classList.remove('selected'));  
+                option.classList.add('selected');  
+                userChoice.size = option.dataset.size;  
+            });  
+        });  
+  
+        sizeNextBtn.addEventListener('click', () => {  
+            sizeScreen.style.display = 'none';  
+            contentScreen.style.display = 'block';  
+        });  
+  
+        sizePrevBtn.addEventListener('click', () => {  
+            sizeScreen.style.display = 'none';  
+            colorScreen.style.display = 'block';  
+        });  
+  
+        contentOptions.forEach(option => {  
+            option.addEventListener('click', () => {  
+                contentOptions.forEach(item => item.classList.remove('selected'));  
+                option.classList.add('selected');  
+                userChoice.content = option.dataset.content;  
+            });  
+        });  
+  
+        contentNextBtn.addEventListener('click', () => {  
+            contentScreen.style.display = 'none';  
+            resultScreen.style.display = 'block';  
+            generateCards();  
+        });  
+  
+        contentPrevBtn.addEventListener('click', () => {  
+            contentScreen.style.display = 'none';  
+            sizeScreen.style.display = 'block';  
+        });  
+  
+        function generateCards() {  
+            cardContainer.innerHTML = '';  
+            const name = userChoice.type === 'friend' ? userChoice.friendName : '**自己**';  
+            const tips = **[**  
+                `**记得好好吃饭哦**`,  
+                `**早点休息吧**`,  
+                `**要注意身体**`,  
+                `**多喝点热水**`,  
+                `**别熬夜了**`,  
+                `**出门记得带伞**`,  
+                `**天冷了多穿点衣服**`,  
+                `**累了就休息一下吧**`,  
+                `**不开心可以找我聊**`,  
+                `**你已经很棒了**`  
+            **]**;  
+  
+            tips.forEach(tip => {  
+                const card = document.createElement('div');  
+                card.className = 'result-card';  
+                if (userChoice.color === 'random') {  
+                    const colors = **[**'#ffd1dc', '#c1f7f7', '#fffacd', '#e0ffe0', '#e6e6fa', '#ffb6c1', '#a180ff', '#ff758c', '#ff7eb3'**]**;  
+                    const randomColor = colors**[**Math.floor(Math.random() * colors.length)**]**;  
+                    card.style.backgroundColor = randomColor;  
+                } else {  
+                    card.style.backgroundColor = userChoice.color === 'pink' ? '#ffd1dc' :   
+                                              userChoice.color === 'blue' ? '#c1f7f7' :   
+                                              userChoice.color === 'yellow' ? '#fffacd' :   
+                                              userChoice.color === 'green' ? '#e0ffe0' :   
+                                              userChoice.color === 'purple' ? '#e6e6fa' : '';  
+                }  
+                card.style.fontSize = userChoice.size === 'small' ? '14px' :   
+                                     userChoice.size === 'medium' ? '16px' : '18px';  
+                card.textContent = `${name}, ${tip}`;  
+                cardContainer.appendChild(card);  
+            });  
+        }  
+  
+        shareBtn.addEventListener('click', () => {  
+            const url = window.location.href;  
+            shareLink.value = url;  
+            shareModal.classList.add('active');  
+        });  
+  
+        copyBtn.addEventListener('click', () => {  
+            shareLink.select();  
+            document.execCommand('copy');  
+            copyBtn.textContent = '**已复制！**';  
+            copyBtn.style.backgroundColor = 'green';  
+        });  
+  
+        shareFinishBtn.addEventListener('click', () => {  
+            shareModal.classList.remove('active');  
+            copyBtn.textContent = '**复制**';  
+            copyBtn.style.backgroundColor = '#6c63ff';  
+        });  
+  
+        document.addEventListener('keydown', (e) => {  
+            if (e.key === 'Escape') {  
+                nameModal.classList.remove('active');  
+                shareModal.classList.remove('active');  
+                if (startScreen.style.display === 'none') {  
+                    colorScreen.style.display = 'none';  
+                    sizeScreen.style.display = 'none';  
+                    contentScreen.style.display = 'none';  
+                    resultScreen.style.display = 'none';  
+                    startScreen.style.display = 'block';  
+                }  
+            }  
+        });  
+    </script>  
+</body>  
+</html>  
